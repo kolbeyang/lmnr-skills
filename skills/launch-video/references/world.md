@@ -20,7 +20,17 @@ Copy and adapt from `example/src/world/`:
 - **Agent disc** (`parts.tsx`: `Disc`): the spinner that represents the Laminar Agent; it matches the UI spinner for the match-cut.
 - **Status:** circle → check transition in success green `#36d399`; reds `#e25050`.
 
-Keep the palette grey; colour only means status.
+Keep the palette grey. Colour means status, **or** identity when it matches the app (for example the app's own per-version colours, so the diagram matches the chart). Never decorative colour.
+
+## Designing a diagram without Figma
+
+When no Figma is given, compose the scene from the blocks above, in the example's style:
+
+- One concept per scene, and one kind of box per concept (a call, an agent, a version, a release). Label every box in plain words.
+- Abstract content as grey bars (lines of text) and small squares (tools or items) inside tiles, rather than tiny real text.
+- **Text size:** world text × camera scale must be ≥ ~16 px on screen. Check it on stills before you build more scenes.
+- Show change with motion: a box splits, a new version stacks beside the old one, a wire draws to a new box.
+- Snap everything to the grid (above). Leave room for the subtitle box.
 
 ## Placing a Figma frame
 

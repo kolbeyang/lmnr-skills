@@ -27,9 +27,18 @@ Rules:
 - **Expand:** animate height inside a column whose other items re-flow (compute positions from the animated size; keep the column centred).
 - **Wire draw:** `strokeDasharray="1 1"` with `pathLength={1}` and `strokeDashoffset={1 - p}`, plus a short bright dash at the head while drawing.
 
+## Zooming into an element (match-cut precision)
+
+At 30–45× zoom, a 1–2 px error puts the cut visibly off-centre.
+
+- Pick a target with a **fixed size** (a spinner, a status dot, a version dot, an icon), and compute its centre from layout constants, not the DOM. Watch for offsets that shift inner coordinates: panel borders (1 px), insets, and a pill wider than its rail.
+- If the feature has no spinner, use the most distinctive small element on screen (a status dot, an avatar, an icon) that the world's first shape can echo.
+- Zoom with log-space scale, centred on the target, until the target's dark interior fills the frame.
+- Check a **full-resolution crop** of the frame just before the cut: the target must be dead centre.
+
 ## Iris
 
-`<AbsoluteFill style={{ clipPath: `circle(${r}px at 960px 540px)` }}>`, with r from 0 to ~1250 over 0.55 s `ease.in`, started as the UI zoom reaches its maximum. Overlap the two chapters by ~0.6 s so there is never an empty frame.
+`<AbsoluteFill style={{ clipPath: `circle(${r}px at 960px 540px)` }}>`, with r growing to ~1250 over 0.55 s `ease.in`, started as the UI zoom reaches its maximum. Start r at the target's on-screen radius at that moment (not 0), so the world appears inside the element. Overlap the two chapters by ~0.6 s so there is never an empty frame.
 
 ## Title
 

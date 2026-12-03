@@ -8,6 +8,14 @@ The product chapter is a fake "screen recording": a 1440×900 app window drawn i
 - Use the real copy for buttons, tabs, menus and headers. Data inside (names, numbers, traces) is fictional but realistic and consistent; keep it all in `data.ts`.
 - If the user gives a Figma link, implement from it exactly (Figma MCP `get_design_context` + screenshot), and download its assets into `public/`.
 
+## Include the app frame
+
+Real Laminar pages sit in an inset panel next to the project sidebar. Include the sidebar and header (with the feature's nav item selected) so it reads as the real app; the camera can crop in once the viewer is oriented.
+
+## Unreleased or enterprise-only UI
+
+If the UI exists only in `lmnr-private` (enterprise, unreleased) or depends on an integration the public docs don't describe, you may still show it, but flag every such element in your report so the user can decide. If the feature has no UI at all, build it in the product's visual language and say so.
+
 ## Show only what the story needs
 
 - Skip set-up steps the viewer can infer (connect-GitHub dialogs, menus for options). Preset the control to the option the story uses: a split button already reading "Fix and create evals", not a dropdown that opens.

@@ -6,6 +6,7 @@
 npx remotion still src/index.ts <CompId> out/f.png --frame=<N> --scale=0.5   # N = seconds * 30
 ```
 
+- For more than a couple of frames use `npm run stills -- out/s 2.6 7.5 18.2 --comp=<Id>`: it bundles once (each `remotion still` re-bundles, ~20 s).
 - Render the frames at the beats you touched, plus one before and one after each transition.
 - **Contact sheet** for a sequence: render 3–6 frames, then `ffmpeg -i a.png -i b.png -i c.png -filter_complex hstack=3 row.png` (and `vstack` for rows). Look at the image; don't assume.
 - **Alignment checks:** full resolution plus a zoomed crop: `ffmpeg -i f.png -vf "crop=480:300:600:60,scale=960:-1:flags=neighbor" crop.png`.
@@ -17,6 +18,7 @@ npx remotion still src/index.ts <CompId> out/f.png --frame=<N> --scale=0.5   # N
 - Nothing important is hidden behind the subtitle box (bottom ~140 px).
 - Text fits its box (no ellipsis on names that matter, buttons wide enough for their label).
 - Counts and names agree across scenes (`data.ts`).
+- Code and diff text uses the bundled JetBrains Mono (`MONO`), so line wraps are the same on every machine.
 - No empty frames at chapter joins; no element pops in without an entrance.
 - The camera is still while things are being read.
 
@@ -30,7 +32,7 @@ Render with subtitles on (the default) for review. Pass `--props='{"subtitles":f
 
 ## Upload and report
 
-Upload the MP4 with the storage upload your environment already provides (for example the S3 upload used for other artifacts) and get a shareable URL. Reply with:
+Upload the MP4 with the artifact-storage tool your environment already provides (S3, Supabase storage, …) and get a shareable URL. Reply with:
 
 - the video link (and a clean link, if rendered)
 - duration and chapter list with timestamps

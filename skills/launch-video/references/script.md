@@ -44,4 +44,8 @@ export const T = {
 - 0.3 s gaps between lines; roughly 2.5 words/s reading pace, minimum ~3 s on screen.
 - Rendered at the bottom: black box, white mono 31 px, centred, max-width 1240. Keep important content above it.
 
+Gaps without subtitles are fine while a visual explains itself (a transition, a build-up, the title card). Keep them under ~5 s inside a chapter.
+
+**Naming:** use the product's own casing for the feature (check the app nav and docs). Use the brief's casing only if the product has none.
+
 When you add or remove a section, shift every later beat and subtitle by the same delta (a short script that rewrites `timeline.ts` is fine), then re-check the beats on either side of the edit.

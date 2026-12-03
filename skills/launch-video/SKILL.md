@@ -31,9 +31,31 @@ Read `references/lessons.md` before step 3: it is the review feedback from the f
 | `src/world/` | Dot-grid diagram scenes, each in its own file, placed in one world coordinate space |
 | `src/tune/` + `vite.config.ts` | DialKit editor: drag beats/subtitles on a timeline, tune style dials, Save writes `timings.json` / `style.json` |
 
-Commands: `npm i`, `npm run studio` (Remotion Studio), `npm run tune` (DialKit editor, vite on its port), `npm run still -- f.png --frame=N --scale=0.5`, `npm run render`.
+Commands (all remotion packages are pinned to one exact version; keep them in lockstep or rendering breaks): `npm i`, `npm run studio` (Remotion Studio), `npm run tune` (DialKit editor, vite on its port), `npm run stills -- out/s 2.6 7.5 18.2 --comp=<Id>` (many stills, one bundle), `npm run render`.
 
-Rename the composition id, component and output file for the new feature (`EvalLaunch` → `SessionViewLaunch`). Delete scenes you don't use rather than leaving them dark.
+## Adapting the example (rename checklist)
+
+Copy `example/` to a new folder, then:
+
+- [ ] `package.json`: `name`, and the composition id plus output file in `render` / `still` (`EvalLaunch` → `SessionViewLaunch`, `out/session-view-launch.mp4`).
+- [ ] `src/Root.tsx`: composition `id` and component; rename `src/EvalLaunch.tsx` to `src/<Film>.tsx`.
+- [ ] `index.html`: `<title>`.
+- [ ] `src/tune/App.tsx`: `CHAPTERS` (the first beat of each chapter), `NOT_TIMES`, the persist keys (`eval-launch:v2:` → `<film>:v1:`), and `styleDials()` (match your `world/style.ts`, or delete the Style panel).
+- [ ] `src/timeline.ts`: replace `T` and `SUBTITLES` entirely.
+- [ ] `src/data.ts`: replace all the demo data.
+- [ ] Delete the scenes you don't use (for example `world/Parity.tsx`, `world/PrPage.tsx`, `ui/ClusterPage.tsx`, `ui/EvalPage.tsx`, `public/figma/*`) and their imports, rather than leaving them hidden.
+- [ ] `scripts/stills.mjs`: pass `--comp=<Id>`.
+- [ ] `README.md`: describe the new film.
+
+Run `npm run typecheck` after the rename, before any new work.
+
+## Running headless (for example as a coding agent in a sandbox)
+
+- Skip launching the DialKit editor, but keep it compiling (typecheck covers it) so the user can tune later.
+- Commit the source wherever the task says. If it doesn't say, use a new branch named `launch-video/<feature>` in the repo you were given, and link it in your report.
+- Upload with whatever artifact-storage tool your environment has (S3, Supabase storage, …) and report the public URL.
+- Rendering needs network access: Inter loads from Google Fonts.
+- Keep tool outputs small. Look at stills at `--scale=0.3–0.5` and at crops; never paste full-resolution images or big files (fonts, SVGs, bundles) into your context. Very large messages have crashed agent runs.
 
 ## Non-negotiables
 
@@ -41,7 +63,7 @@ Rename the composition id, component and output file for the new feature (`EvalL
 - **One source of truth:** beats in `T`, copy and counts in `data.ts`. If the PR has 7 eval files, the list shows 7 rows with the same names.
 - **Fidelity:** product screens match the real app; Figma frames (when given) match exactly. Use real assets, not redraws.
 - **Clean camera:** moves go from hold to hold. No slow drifts or "breathing" between holds.
-- **Readable at a glance:** plain-language names, short agent messages, one idea per subtitle.
+- **Readable at a glance:** plain-language names, short agent messages, one idea per subtitle, and text at least ~16 px on screen.
 - **Tracked:** commit after each change so every version can be recovered.
 
 ## References

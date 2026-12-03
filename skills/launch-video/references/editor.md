@@ -15,4 +15,4 @@ Optional for a one-shot render, but keep it working: the user will want to tune 
 - **Playhead survives reloads:** stored in `sessionStorage`, read once at module load (`START_AT`) and restored with `timeline.seek` after 100 ms. Don't write it before the restore happens.
 - Spacing values that aren't moments (`stepGap`) go in `NOT_TIMES` so they aren't shown as clips.
 
-Run the editor where the user can see it (their terminal multiplexer, if they use one), not as a hidden background job.
+Run the editor where the user can see it (their terminal multiplexer, if they use one), not as a hidden background job. If you are headless, don't run it, but keep it compiling and update `CHAPTERS`, `NOT_TIMES`, the persist keys and the style dials for the new film.

@@ -36,6 +36,14 @@ The skill routes from a single `SKILL.md` to focused, one-level-deep reference f
 - `skills/laminar/references/migration.md` — migrate from Langfuse, LangSmith, Helicone, or OpenTelemetry
 - `skills/laminar/references/debugging.md` — agent debugger: record under `LMNR_DEBUG`, inspect with SQL, replay cached LLM calls, annotate sessions
 
+## launch-video
+
+`skills/launch-video/` turns a feature-launch script (or a one-line brief) into a rendered Laminar launch video with Remotion: a recreated product "screen recording", a dot-grid diagram that explains the feature, subtitles, a title card, and an uploaded MP4. `example/` is the complete Auto-evals film, which new videos start from.
+
+```bash
+npx skills add lmnr-ai/laminar-skills --skill launch-video
+```
+
 ## Notes
 
 - To send traces from your code, or to query with the Laminar CLI, you need a project API key (dashboard → **Settings → Project API Keys**). The plugin's MCP server signs you in through the browser instead.

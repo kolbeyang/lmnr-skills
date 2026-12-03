@@ -7,7 +7,7 @@ Write the script yourself from the docs and code. Target 60–90 s, 8–12 subti
 1. **Problem, in the product** (2 lines): what the user sees today in Laminar. Example: "Laminar detects issues in your agent traces." / "See what went wrong and why."
 2. **Action** (1–2 lines): the user triggers the feature in the UI, in as few clicks as the real product needs.
 3. **How it works** (3–5 lines): the mechanism, shown as a diagram in the world. One concept per line, numbered if it is a list ("1. … 2. … 3. …").
-4. **Payoff** (1–2 lines): the concrete artifact (PR, comparison, report, timeline) and where the user sees it.
+4. **Payoff** (1–2 lines): the concrete result and where the user sees it. For an agent or automation feature it is an artifact (a PR, a report). For a UI or viewing feature (sessions, versions, dashboards) it is a moment in the app the viewer couldn't have before: opening the exact trace beside the chat, comparing two versions, a live update arriving.
 5. **Title**: "<Feature name>" / "on Laminar".
 
 Write lines a voiceover can read aloud. No jargon the viewer has to decode ("Each eval task runs in an isolated sandbox", not "Hermetic per-case execution").

@@ -17,6 +17,8 @@ You get a script (or a one-line brief: then write the script first, see `referen
 4. **Verify with stills, every change.** Render single frames at the beats you touched and look at them; make contact sheets for sequences. See `references/verify-render-upload.md`.
 5. **Render, upload, report.** `npm run render`, upload the MP4 (use the storage upload your environment already provides, e.g. S3) and reply with the link, the duration, and the script as subtitled.
 
+If you can run the real app locally with seeded data, measure the live page (padding, widths, colours) and match it; it catches details code reading misses. It is expensive, so skip it when the stack isn't available and say the UI was built from code only.
+
 Read `references/lessons.md` before step 3: it is the review feedback from the first film, and every item cost a revision round.
 
 ## Project layout (from `example/`)
@@ -35,12 +37,12 @@ Commands (all remotion packages are pinned to one exact version; keep them in lo
 
 ## Adapting the example (rename checklist)
 
-Copy `example/` to a new folder, then:
+Copy `example/` to a new folder and `git init` + commit it untouched, then:
 
 - [ ] `package.json`: `name`, and the composition id plus output file in `render` / `still` (`EvalLaunch` → `SessionViewLaunch`, `out/session-view-launch.mp4`).
 - [ ] `src/Root.tsx`: composition `id` and component; rename `src/EvalLaunch.tsx` to `src/<Film>.tsx`.
 - [ ] `index.html`: `<title>`.
-- [ ] `src/tune/App.tsx`: `CHAPTERS` (the first beat of each chapter), `NOT_TIMES`, the persist keys (`eval-launch:v2:` → `<film>:v1:`), and `styleDials()` (match your `world/style.ts`, or delete the Style panel).
+- [ ] `src/tune/App.tsx`: `CHAPTERS` (the first beat of each chapter), `NOT_TIMES`, and the persist keys (`eval-launch:v2:` → `<film>:v1:`). The Style dials are generated from `world/style.ts`, so just put your own style values there.
 - [ ] `src/timeline.ts`: replace `T` and `SUBTITLES` entirely.
 - [ ] `src/data.ts`: replace all the demo data.
 - [ ] Delete the scenes you don't use (for example `world/Parity.tsx`, `world/PrPage.tsx`, `ui/ClusterPage.tsx`, `ui/EvalPage.tsx`, `public/figma/*`) and their imports, rather than leaving them hidden.
@@ -53,7 +55,8 @@ Run `npm run typecheck` after the rename, before any new work.
 
 - Skip launching the DialKit editor, but keep it compiling (typecheck covers it) so the user can tune later.
 - Commit the source wherever the task says. If it doesn't say, use a new branch named `launch-video/<feature>` in the repo you were given, and link it in your report.
-- Upload with whatever artifact-storage tool your environment has (S3, Supabase storage, …) and report the public URL.
+- Upload with whatever artifact-storage tool your environment has and report the public URL. In the Laminar coding agent's sandbox that is the Supabase storage tool (`mcp__supabase-storage__upload_file`), not S3.
+- If you can't push a branch or create a gist, attach the source to the ticket as a tarball (with its git history) and say so.
 - Rendering needs network access: Inter loads from Google Fonts.
 - Keep tool outputs small. Look at stills at `--scale=0.3–0.5` and at crops; never paste full-resolution images or big files (fonts, SVGs, bundles) into your context. Very large messages have crashed agent runs.
 

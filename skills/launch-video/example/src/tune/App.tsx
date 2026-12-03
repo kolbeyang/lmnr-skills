@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EvalLaunch } from '../EvalLaunch';
 import { FPS } from '../lib/anim';
 import { applyTimings, DEFAULT_SUBTITLES, DEFAULT_T, SUBTITLES, T, type Beat, type Timings } from '../timeline';
-import { applyStyle, STYLE, STYLE_DEFAULTS, type Box, type Style } from '../world/style';
+import { applyStyle, STYLE, STYLE_DEFAULTS, type Style } from '../world/style';
 
 /**
  * The DialKit editor: the film in a bare Remotion <Player>, scrubbed by DialKit's timeline dock.
@@ -69,35 +69,25 @@ function readTimings(tl: unknown): Timings {
 }
 
 // ── Style dials ─────────────────────────────────────────────────────────
-const color = (v: string) => ({ type: 'color' as const, default: v });
-const border = (v: string) => ({ type: 'select' as const, options: ['none', 'solid', 'dashed'], default: v });
-const boxDials = (b: Box) => ({
-  fill: color(b.fill),
-  border: border(b.border),
-  borderColor: color(b.borderColor),
-  borderWidth: [b.borderWidth, 0.5, 6, 0.25] as [number, number, number, number],
-  dash: [b.dash, 1, 24, 0.5] as [number, number, number, number],
-  gap: [b.gap, 1, 24, 0.5] as [number, number, number, number],
-});
+// Generated from STYLE_DEFAULTS, so they follow whatever world/style.ts holds (no per-film edits needed):
+// '#rrggbb' → colour, a border word → select, boolean → toggle, number → slider around its default.
+const BORDERS = ['none', 'solid', 'dashed'];
+function dialFor(v: unknown): unknown {
+  if (typeof v === 'string' && v.startsWith('#')) return { type: 'color' as const, default: v };
+  if (typeof v === 'string' && BORDERS.includes(v)) return { type: 'select' as const, options: BORDERS, default: v };
+  if (typeof v === 'number') {
+    const max = v === 0 ? 10 : Math.max(1, Math.abs(v) * 4);
+    const step = Number.isInteger(v) && Math.abs(v) >= 2 ? 1 : 0.05;
+    return [v, Math.min(0, v), max, step] as [number, number, number, number];
+  }
+  return v;
+}
 function styleDials(): DialConfig {
-  const S = STYLE;
-  return {
-    layout: { gap: [S.layout.gap, 0, 12, 0.5] },
-    labels: { size: [S.labels.size, 8, 48, 1], weight: [S.labels.weight, 100, 900, 100], color: color(S.labels.color), top: [S.labels.top, 330, 460, 1], equals: S.labels.equals },
-    production: boxDials(S.production),
-    sandbox: boxDials(S.sandbox),
-    slots: { border: border(S.slots.border), color: color(S.slots.color), width: [S.slots.width, 0.5, 4, 0.25], dash: [S.slots.dash, 1, 16, 0.5], gap: [S.slots.gap, 1, 16, 0.5] },
-    wires: { color: color(S.wires.color), width: [S.wires.width, 0.25, 4, 0.25] },
-    packets: {
-      flowing: S.packets.flowing,
-      color: color(S.packets.color),
-      length: [S.packets.length, 2, 40, 0.5],
-      width: [S.packets.width, 0.5, 6, 0.25],
-      speed: [S.packets.speed, 0.1, 4, 0.05],
-      count: [S.packets.count, 0, 10, 1],
-      round: S.packets.round,
-    },
-  };
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const [group, vals] of Object.entries(STYLE)) {
+    out[group] = Object.fromEntries(Object.entries(vals as Record<string, unknown>).map(([k, v]) => [k, dialFor(v)]));
+  }
+  return out as DialConfig;
 }
 
 /** Only what differs from the code defaults, so style.json stays small. */

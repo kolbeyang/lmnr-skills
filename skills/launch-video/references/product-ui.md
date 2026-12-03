@@ -10,7 +10,7 @@ The product chapter is a fake "screen recording": a 1440×900 app window drawn i
 
 ## Include the app frame
 
-Real Laminar pages sit in an inset panel next to the project sidebar. Include the sidebar and header (with the feature's nav item selected) so it reads as the real app; the camera can crop in once the viewer is oriented.
+Real Laminar pages sit in an inset panel next to the project sidebar. Prefer including the sidebar and header (the example omits them; both are acceptable, but say which you chose) (with the feature's nav item selected) so it reads as the real app; the camera can crop in once the viewer is oriented.
 
 ## Unreleased or enterprise-only UI
 

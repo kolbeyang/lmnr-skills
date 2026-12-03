@@ -8,7 +8,7 @@ npx remotion still src/index.ts <CompId> out/f.png --frame=<N> --scale=0.5   # N
 
 - For more than a couple of frames use `npm run stills -- out/s 2.6 7.5 18.2 --comp=<Id>`: it bundles once (each `remotion still` re-bundles, ~20 s).
 - Render the frames at the beats you touched, plus one before and one after each transition.
-- **Contact sheet** for a sequence: render 3–6 frames, then `ffmpeg -i a.png -i b.png -i c.png -filter_complex hstack=3 row.png` (and `vstack` for rows). Look at the image; don't assume.
+- **Contact sheet** for a sequence: render 3–6 frames, then tile them with gaps so tile edges aren't mistaken for clipping: `ffmpeg -pattern_type glob -i 'out/s/*.png' -filter_complex "tile=3x2:padding=12:color=0x808080" sheet.png`. Look at the image; don't assume.
 - **Alignment checks:** full resolution plus a zoomed crop: `ffmpeg -i f.png -vf "crop=480:300:600:60,scale=960:-1:flags=neighbor" crop.png`.
 - `npm run typecheck` before every commit.
 - If a still hangs, stop that one render and retry a single frame; don't fire off many in parallel.

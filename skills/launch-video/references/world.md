@@ -40,4 +40,5 @@ When the user gives Figma frames for a scene, build the scene in Figma units in 
 
 - **Morph:** the element the story follows becomes the next scene's container: lerp its world rect (`lerpRect`) into the target, cross-fade its fill, slide its header out, and only then hand off to the next scene's own drawing.
 - **Clear the stage:** elements that leave slide away from the focus (above up, below down; left left, right right) while fading, rather than popping out.
+- **Cut back to the app:** grow a diagram element (a turn card, a version box) into the app window at the same camera framing, cross-fade to the real UI inside it, and clamp the camera so the window still fills the frame. Or pan down to a page placed below the diagram (as the example does for the PR).
 - **Match-cut from the UI:** the UI camera zooms into a small element (a spinner) with log-space scale until it fills the frame, then the world irises open (`clip-path: circle(r)`) on the same shape at the same screen position. To end on a black screen, zoom into the centre of a dark element.

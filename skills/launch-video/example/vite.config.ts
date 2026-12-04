@@ -3,13 +3,13 @@ import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-/** POST /__save/<timings|style> writes the editor's edits to src/<name>.json, which the Remotion render reads. */
+/** POST /__save/<timings|style|music> writes the editor's edits to src/<name>.json, which the Remotion render reads. */
 const saveTimings = (): Plugin => ({
   name: 'save-timings',
   configureServer(server) {
     server.middlewares.use('/__save', (req, res) => {
       const name = (req.url ?? '').replace(/^\//, '');
-      if (req.method !== 'POST' || !['timings', 'style'].includes(name)) return void res.writeHead(400).end('bad request');
+      if (req.method !== 'POST' || !['timings', 'style', 'music'].includes(name)) return void res.writeHead(400).end('bad request');
       let body = '';
       req.on('data', (c) => (body += c));
       req.on('end', () => {
@@ -41,5 +41,5 @@ const reloadOnTimeline = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), saveTimings(), reloadOnTimeline()],
   // Saving must not reload the editor mid-session.
-  server: { port: 3110, watch: { ignored: ['**/src/timings.json', '**/src/style.json'] } },
+  server: { port: 3110, watch: { ignored: ['**/src/timings.json', '**/src/style.json', '**/src/music.json'] } },
 });

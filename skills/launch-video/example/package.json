@@ -10,7 +10,8 @@
     "still": "remotion still src/index.ts EvalLaunch",
     "typecheck": "tsc --noEmit",
     "stills": "node scripts/stills.mjs",
-    "render:text": "remotion render src/index.ts EvalLaunchText out/eval-launch-text.mp4"
+    "render:text": "remotion render src/index.ts EvalLaunchText out/eval-launch-text.mp4",
+    "music": "node scripts/music.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.380",
@@ -25,12 +26,12 @@
     "remotion": "4.0.380"
   },
   "devDependencies": {
+    "@remotion/bundler": "4.0.380",
+    "@remotion/renderer": "4.0.380",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@vitejs/plugin-react": "4.5.2",
     "typescript": "^5.9.3",
-    "vite": "6.3.5",
-    "@remotion/bundler": "4.0.380",
-    "@remotion/renderer": "4.0.380"
+    "vite": "6.3.5"
   }
 }

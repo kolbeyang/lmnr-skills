@@ -1,85 +1,55 @@
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame } from 'remotion';
 import { DISPLAY, INTER, MONO } from './fonts';
-import { ease, fitCam, FPS, lerp, prog, trackCam, trackVec, win, type Cam, type Key, type Vec } from './lib/anim';
+import { ease, fitCam, FPS, lerp, press, prog, trackCam, trackVec, win, type Cam, type Key, type Vec } from './lib/anim';
+import { MUSIC, type Music } from './music';
 import { derived, SUBTITLES, T, type Variant } from './timeline';
-import { AgentPanel, returnTargets, sandboxSpinnerPos } from './ui/AgentPanel';
-import { ClusterPage } from './ui/ClusterPage';
+import { ClusterPage, FIX_W } from './ui/ClusterPage';
+import { Btn } from './ui/Shell';
+import { Wrench } from 'lucide-react';
 import { Cursor } from './ui/Cursor';
-import { EvalPage } from './ui/EvalPage';
 import { L, rowCenter, SCREEN } from './ui/theme';
 import { W } from './world/parts';
 import { World } from './world/World';
 
 // ── UI camera (screen coordinates of the 1440×900 app) ──────────────────
-const SPIN = derived(() => sandboxSpinnerPos(T.sandboxStep + 0.5));
-const RET_ = derived(returnTargets);
-
-const UI_CAMERA = derived((): Key<Cam>[] => {
-  const RET = RET_();
-  return [
+const UI_CAMERA = derived((): Key<Cam>[] => [
   { t: 0, v: { x: 720, y: 450, s: 1.12 } },
   { t: T.zoomReport, v: { x: 720, y: 450, s: 1.12 } },
-  { t: T.zoomReport + 1.2, v: { x: 850, y: 560, s: 1.62 }, ease: ease.camera },
-  // straight from the report to the button (no pull back in between)
-  { t: T.clickFixEvals - 1.1, v: { x: 850, y: 560, s: 1.62 } },
-  // tight on the preset "Fix and create evals" button for the click (the app's top edge stays at the frame's top)
-  { t: T.clickFixEvals - 0.1, v: { x: L.fixBtn.x, y: 180, s: 3.0 }, ease: ease.camera },
-  { t: T.panelIn, v: { x: L.fixBtn.x, y: 180, s: 3.0 } },
-  { t: T.panelIn + 1.0, v: { x: 840, y: 380, s: 1.6 }, ease: ease.camera },
-  { t: T.sandboxStep, v: { x: 840, y: 380, s: 1.6 } },
-  // Return from the world: tight on the PR link, then breathe out.
-  { t: T.irisOut, v: { x: RET.pr.x, y: RET.pr.y, s: 2.4 } },
-  { t: T.irisOut + 1.8, v: { x: 845, y: 470, s: 1.6 }, ease: ease.camera },
-  { t: T.evalPageIn, v: { x: 845, y: 470, s: 1.6 } },
-  { t: T.evalPageIn + 0.9, v: { x: 720, y: 450, s: 1.12 }, ease: ease.camera },
-  { t: T.evalZoom, v: { x: 720, y: 450, s: 1.12 } },
-  { t: T.evalZoom + 1.4, v: { x: 600, y: 270, s: 1.6 }, ease: ease.camera },
-  { t: T.evalsOut, v: { x: 600, y: 270, s: 1.6 } },
-  ];
-});
+  // slow approach to the report, then stay while it streams in
+  { t: T.zoomReport + 2.0, v: { x: 850, y: 560, s: 1.62 }, ease: ease.camera },
+  { t: T.toFixBtn, v: { x: 850, y: 560, s: 1.62 } },
+  // tight on the preset "Fix and create evals" button, held so it can be read before the click
+  { t: T.toFixBtn + 1.1, v: { x: L.fixBtn.x, y: 180, s: 3.0 }, ease: ease.camera },
+]);
 
 function uiCamera(t: number): Cam {
-  if (t >= T.sandboxStep && t < T.irisOut) {
-    // Zoom straight into the start_sandbox spinner until its empty centre is the whole frame (the spinner ring is
-    // 5.25 px in radius, so at s 600 it sits ~3000 px off screen): log-space scale, accelerating into the cut.
-    const from = trackCam(T.sandboxStep, UI_CAMERA());
-    const p = prog(t, T.zoomSpinner, T.irisIn + 0.35 - T.zoomSpinner, ease.in);
+  if (t >= T.clickFixEvals + 0.2) {
+    // Zoom into the button about its own on-screen point (no pan) until it is the whole frame:
+    // log-space scale, accelerating into the cut.
+    const from = trackCam(T.clickFixEvals + 0.2, UI_CAMERA());
+    const p = prog(t, T.clickFixEvals + 0.2, T.irisIn + 0.35 - (T.clickFixEvals + 0.2), ease.in);
     const s = Math.exp(lerp(Math.log(from.s), Math.log(600), p));
-    const f = prog(t, T.zoomSpinner, 0.75, ease.inOut); // centered on the spinner before the iris opens
-    const spin = SPIN();
-    return { x: lerp(from.x, spin.x, f), y: lerp(from.y, spin.y, f), s };
+    const b = { x: L.fixBtn.x, y: L.fixBtn.y + 11 }; // in the button's bottom padding, below the label, so the letters leave first
+    return { x: b.x - (b.x - from.x) * (from.s / s), y: b.y - (b.y - from.y) * (from.s / s), s };
   }
   return trackCam(t, UI_CAMERA());
 }
 
 // ── Cursor path ─────────────────────────────────────────────────────────
 const at = (t: number, v: Vec, e = ease.camera): Key<Vec> => ({ t, v, ease: e });
-const CURSOR = derived((): Key<Vec>[] => {
-  const RET = RET_();
-  return [
+const CURSOR = derived((): Key<Vec>[] => [
   at(0, { x: 900, y: 640 }),
   at(T.cursorToCluster, { x: 900, y: 640 }),
   at(T.clickCluster - 0.1, rowCenter(0)),
   at(T.clickCluster + 0.5, rowCenter(0)),
   at(T.clickCluster + 1.4, { x: 560, y: 600 }),
-  at(T.pullBack + 0.4, { x: 560, y: 600 }),
-  at(T.clickFixEvals - 0.1, L.fixBtn),
-  at(T.clickFixEvals + 0.3, L.fixBtn),
-  at(T.clickFixEvals + 1.2, { x: 760, y: 600 }),
-  // after return
-  at(T.irisOut, { x: 700, y: 640 }),
-  at(T.clickEvalLink - 1.2, { x: 700, y: 640 }),
-  at(T.clickEvalLink - 0.1, RET.link),
-  at(T.clickEvalLink + 0.4, RET.link),
-  at(T.clickEvalLink + 1.4, { x: 980, y: 700 }),
-  ];
-});
-const CLICKS = derived(() => [T.clickCluster, T.clickFixEvals, T.clickEvalLink]);
+  at(T.toFixBtn + 0.4, { x: 560, y: 600 }),
+  at(T.clickFixEvals - 0.5, L.fixBtn),
+]);
+const CLICKS = derived(() => [T.clickCluster, T.clickFixEvals]);
 
-function cursorOpacity(t: number) {
-  if (t < T.irisIn) return win(t, 0.6, 0.3, T.clickFixEvals + 1.0, 0.4);
-  return win(t, T.clickEvalLink - 1.6, 0.3, T.clickEvalLink + 1.0, 0.4);
-}
+// gone as the zoom into the button starts, so it doesn't fly past the camera
+const cursorOpacity = (t: number) => win(t, 0.6, 0.3, T.clickFixEvals + 0.15, 0.15);
 
 // ── Pieces ──────────────────────────────────────────────────────────────
 function Backdrop() {
@@ -100,8 +70,6 @@ function Backdrop() {
 /** The app in a window: the "screen recording". */
 function Screen({ t, band }: { t: number; band: number }) {
   const cam = fitCam(uiCamera(t), band);
-  const onEvals = t >= T.evalPageIn;
-  const panel = onEvals ? 1 - prog(t, T.evalPageIn - 0.05, 0.35, ease.inOut) : prog(t, T.panelIn, 0.45, ease.out);
   const cursor = trackVec(t, CURSOR());
   return (
     <AbsoluteFill style={{ opacity: prog(t, 0, 0.5) }}>
@@ -117,8 +85,7 @@ function Screen({ t, band }: { t: number; band: number }) {
         }}
       >
         <div style={{ position: 'absolute', inset: 0, borderRadius: 10, overflow: 'hidden', fontFamily: INTER, background: '#080808', boxShadow: '0 0 0 1px #2c2c2c, 0 40px 120px rgba(0,0,0,.6)' }}>
-          {onEvals ? <EvalPage t={t} /> : <ClusterPage t={t} push={panel} />}
-          <AgentPanel t={t} slide={panel} />
+          <ClusterPage t={t} push={0} />
           <Cursor t={t} x={cursor.x} y={cursor.y} opacity={cursorOpacity(t)} clicks={CLICKS()} />
         </div>
       </div>
@@ -126,10 +93,36 @@ function Screen({ t, band }: { t: number; band: number }) {
   );
 }
 
-/** The blank screen inside the spinner: the panel's background fades to the world's, then the world fades in on it. */
+/** The blank screen inside the button: its fill fades to the world's background, then the world fades in on it. */
 function Blank({ t }: { t: number }) {
   const o = prog(t, T.irisIn + 0.15, 0.2, ease.inOut); // once the ring has flown off screen
   return o > 0 ? <AbsoluteFill style={{ background: W.bg, opacity: o }} /> : null;
+}
+
+/**
+ * The last message before the end cards: the "Fix and create evals" button alone on the end-card grey,
+ * a cursor glides in and clicks it. The only motion besides that is a very slow push-in.
+ */
+function CtaCard({ t }: { t: number }) {
+  const S = 3.2; // the button at 3.2× its in-app size
+  const push = 1 + 0.035 * prog(t, T.ctaIn, T.titleIn - T.ctaIn, ease.inOut);
+  const target = { x: FIX_W * 0.62, y: 17 };
+  const cur = trackVec(t, [
+    { t: T.ctaIn, v: { x: FIX_W + 70, y: 95 } },
+    { t: T.ctaIn + 0.25, v: { x: FIX_W + 70, y: 95 } },
+    { t: T.ctaClick - 0.1, v: target, ease: ease.camera },
+  ]);
+  const hover = t > T.ctaClick - 0.3 ? 1 : 0;
+  return (
+    <AbsoluteFill style={{ background: '#1a1a1a', display: 'grid', placeItems: 'center' }}>
+      <div style={{ transform: `scale(${S * push})`, position: 'relative', width: FIX_W, height: 28, fontFamily: INTER }}>
+        <Btn pressed={press(t, T.ctaClick)} hover={hover} style={{ position: 'absolute', inset: 0, width: FIX_W, whiteSpace: 'nowrap' }}>
+          <Wrench size={14} /> Fix and create evals
+        </Btn>
+        <Cursor t={t} x={cur.x} y={cur.y} opacity={win(t, T.ctaIn + 0.1, 0.25, T.titleIn, 0.01)} clicks={[T.ctaClick]} />
+      </div>
+    </AbsoluteFill>
+  );
 }
 
 /**
@@ -181,14 +174,14 @@ function Subtitles({ t }: { t: number }) {
 const BAND = 210; // px of the frame kept free at the bottom while a line is up
 
 /**
- * 0–1: how much of the bottom band is reserved. Lines closer than 2.5 s share one reservation, so the
+ * 0–1: how much of the bottom band is reserved. Lines closer than 4 s share one reservation, so the
  * picture only resizes at real pauses (and at the title), with a clean ease rather than per line.
  */
 function bandAt(t: number) {
   const spans: [number, number][] = [];
   for (const s of SUBTITLES) {
     const last = spans[spans.length - 1];
-    if (last && s.start - last[1] < 2.5) last[1] = s.end;
+    if (last && s.start - last[1] < 4) last[1] = s.end;
     else spans.push([s.start, s.end]);
   }
   let v = 0;
@@ -264,19 +257,31 @@ function OnScreenText({ t, band }: { t: number; band: number }) {
 }
 
 /** `rev` only forces a re-render when the editor retimes beats. */
-export function EvalLaunch({ subtitles = true, variant = 'subtitles' }: { subtitles?: boolean; variant?: Variant; rev?: number }) {
+export function EvalLaunch({
+  subtitles = true,
+  variant = 'subtitles',
+  music = MUSIC.track,
+  musicVolume = MUSIC.volume,
+}: {
+  subtitles?: boolean;
+  variant?: Variant;
+  music?: Music;
+  musicVolume?: number;
+  rev?: number;
+}) {
   const frame = useCurrentFrame();
   const t = frame / FPS;
 
-  // The app until the spinner match-cut; after that the world carries through the PR and eval runs.
+  // The app until the zoom through the button; after that the world carries through the PR and eval runs.
   const showProduct = t < T.irisIn + 0.4;  // the zoom ends at irisIn + 0.35
-  const showWorld = t >= T.irisIn + 0.35 && t < T.titleIn + 0.2;
+  const showWorld = t >= T.irisIn + 0.35 && t < T.ctaIn + 0.2;
   const worldIn = prog(t, T.irisIn + 0.35, 0.3, ease.out);
   // The text version keeps the bottom of the frame free while a line is up; every camera fits above it.
   const band = variant === 'text' ? BAND * bandAt(t) : 0;
 
   return (
     <AbsoluteFill style={{ background: W.bg }}>
+      {music !== 'none' && <Audio src={staticFile(`music/${music}.mp3`)} volume={musicVolume} />}
       <Backdrop />
       {showProduct && <Screen t={t} band={band} />}
       {t >= T.irisIn + 0.15 && t < T.irisIn + 0.7 && <Blank t={t} />}
@@ -287,6 +292,7 @@ export function EvalLaunch({ subtitles = true, variant = 'subtitles' }: { subtit
       )}
       {/* …and whatever runs into the band is progressively blurred and dimmed, so close-ups never fight the text */}
       {band > 0.5 && <ProgressiveBlur top={1080 - band - 70} amount={band / BAND} />}
+      {t >= T.ctaIn && t < T.titleIn && <CtaCard t={t} />}
       {t >= T.titleIn && <EndCards t={t} />}
       {subtitles && (variant === 'text' ? <OnScreenText t={t} band={BAND} /> : <Subtitles t={t} />)}
     </AbsoluteFill>

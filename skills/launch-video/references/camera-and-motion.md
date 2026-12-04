@@ -30,18 +30,22 @@ Rules:
 - **Expand:** animate height inside a column whose other items re-flow (compute positions from the animated size; keep the column centred).
 - **Wire draw:** `strokeDasharray="1 1"` with `pathLength={1}` and `strokeDashoffset={1 - p}`, plus a short bright dash at the head while drawing.
 
-## Product → world: zoom to blank
+## Product → world: zoom into the clicked button
 
-No iris or circular reveal. Zoom straight into the centre of a small element whose middle is empty (the running step's spinner next to `start_sandbox` in the example) until that empty centre **is** the frame; then the screen is blank and the next scene starts on it.
+No iris or circular reveal, and no extra UI (side panels, loaders) between the click and the cut. The moment the user clicks the button that starts the feature, **zoom into that button** until its fill is the whole frame, then fade to the world background and start the next scene on it.
 
-- Log-space scale from the current framing to ~600× over ~1.1 s with `ease.in`, centred on the element (the centre moves onto it in the first ~0.75 s). A 5 px spinner ring at 600× is ~3000 px off screen.
-- Once the ring has flown off, fade a full-frame layer to the world background colour (~0.2 s), then fade the world in (~0.3 s) and start its first reveal right away. Total ≈ the old iris (about 1.3 s from the start of the zoom).
-- Precision matters at that zoom: give the target a **fixed size**, compute its centre from layout constants (not the DOM), and watch for offsets (panel borders, insets). Check a frame just before the blank: the ring must be dead centre.
-- If the feature has no spinner, pick another small hollow element (a status ring, an icon) on the step that leads into the world.
+- Zoom **about the button's own on-screen point** (`x = b.x - (b.x - from.x) * from.s / s`), so it grows where it is instead of panning first. Log-space scale to ~600× over ~1 s with `ease.in`, starting ~0.2 s after the click.
+- Put the zoom point in the button's **padding below the label**, not on the text, so the letters leave the frame first instead of flying past as giant glyphs.
+- Hide the cursor right after the click (0.15 s fade) so it doesn't fly past the camera.
+- Fade a full-frame layer to the world background ~0.15 s before the zoom ends (~0.2 s), then fade the world in (~0.3 s) and start its first reveal right away.
+- If the first beat after the cut has text, keep the text band reserved through the cut (merge lines < 4 s apart) so the picture doesn't resize mid-zoom.
+- Older variant: zooming into a small hollow element (a spinner ring) works the same way; check the target's geometry so the empty centre is really centred.
 
-## End cards
+## CTA slide, then end cards
 
-As in the Signals launch video: two **hard cuts** on a solid `#1a1a1a` frame, no fades.
+The last thing the viewer sees before the end cards is the feature's **one button (or action) alone**: hard cut to `#1a1a1a`, the real button at ~3× its in-app size, centred; the cursor glides in and clicks it once (press + ripple); the only other motion is a very slow ~3.5% push-in. ~2.8 s. (`CtaCard` in the example: "Fix and create evals".) Pick the action that *is* the feature: "Open trace", "Compare versions", "Create dashboard"…
+
+Then, as in the Signals launch video: two **hard cuts** on a solid `#1a1a1a` frame, no fades.
 
 1. `laminar.sh/<feature>` in General Sans 500, 78 px, white, centred (~3.5 s).
 2. The Laminar logo (`public/conclusion-logo.svg`, 252.9 × 43.9 at 720p, ×1.5 at 1080p), centred (~3.5 s), to the end.

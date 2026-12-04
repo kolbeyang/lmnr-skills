@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EvalLaunch } from '../EvalLaunch';
 import { FPS } from '../lib/anim';
 import { applyTimings, DEFAULT_SUBTITLES, DEFAULT_T, SUBTITLES, T, type Beat, type Timings, type Variant } from '../timeline';
-import { applyStyle, STYLE, STYLE_DEFAULTS, type Style } from '../world/style';
+import { MUSIC, TRACKS, type MusicSettings } from '../music';
+import { applyStyle, STYLE, STYLE_DEFAULTS, type Box, type Style } from '../world/style';
 
 /**
  * The DialKit editor: the film in a bare Remotion <Player>, scrubbed by DialKit's timeline dock.
@@ -17,10 +18,9 @@ import { applyStyle, STYLE, STYLE_DEFAULTS, type Style } from '../world/style';
 const CHAPTERS: [string, Beat][] = [
   ['Product', 'introIn'],
   ['World', 'irisIn'],
-  ['Evals UI', 'uiReturn'],
   ['Title', 'titleIn'],
 ];
-const NOT_TIMES: Beat[] = ['stepGap', 'clusterGap']; // a spacing, not a moment
+const NOT_TIMES: Beat[] = ['clusterGap']; // a spacing, not a moment
 
 const BEAT_W = 0.25; // beats are moments; clips just need to be grabbable
 const subKey = (i: number) => `${String(i + 1).padStart(2, '0')} ${DEFAULT_SUBTITLES[i].text.slice(0, 32)}…`;
@@ -69,25 +69,35 @@ function readTimings(tl: unknown): Timings {
 }
 
 // ── Style dials ─────────────────────────────────────────────────────────
-// Generated from STYLE_DEFAULTS, so they follow whatever world/style.ts holds (no per-film edits needed):
-// '#rrggbb' → colour, a border word → select, boolean → toggle, number → slider around its default.
-const BORDERS = ['none', 'solid', 'dashed'];
-function dialFor(v: unknown): unknown {
-  if (typeof v === 'string' && v.startsWith('#')) return { type: 'color' as const, default: v };
-  if (typeof v === 'string' && BORDERS.includes(v)) return { type: 'select' as const, options: BORDERS, default: v };
-  if (typeof v === 'number') {
-    const max = v === 0 ? 10 : Math.max(1, Math.abs(v) * 4);
-    const step = Number.isInteger(v) && Math.abs(v) >= 2 ? 1 : 0.05;
-    return [v, Math.min(0, v), max, step] as [number, number, number, number];
-  }
-  return v;
-}
+const color = (v: string) => ({ type: 'color' as const, default: v });
+const border = (v: string) => ({ type: 'select' as const, options: ['none', 'solid', 'dashed'], default: v });
+const boxDials = (b: Box) => ({
+  fill: color(b.fill),
+  border: border(b.border),
+  borderColor: color(b.borderColor),
+  borderWidth: [b.borderWidth, 0.5, 6, 0.25] as [number, number, number, number],
+  dash: [b.dash, 1, 24, 0.5] as [number, number, number, number],
+  gap: [b.gap, 1, 24, 0.5] as [number, number, number, number],
+});
 function styleDials(): DialConfig {
-  const out: Record<string, Record<string, unknown>> = {};
-  for (const [group, vals] of Object.entries(STYLE)) {
-    out[group] = Object.fromEntries(Object.entries(vals as Record<string, unknown>).map(([k, v]) => [k, dialFor(v)]));
-  }
-  return out as DialConfig;
+  const S = STYLE;
+  return {
+    layout: { gap: [S.layout.gap, 0, 12, 0.5] },
+    labels: { size: [S.labels.size, 8, 48, 1], weight: [S.labels.weight, 100, 900, 100], color: color(S.labels.color), top: [S.labels.top, -120, 460, 1], equals: S.labels.equals },
+    production: boxDials(S.production),
+    sandbox: boxDials(S.sandbox),
+    slots: { border: border(S.slots.border), color: color(S.slots.color), width: [S.slots.width, 0.5, 4, 0.25], dash: [S.slots.dash, 1, 16, 0.5], gap: [S.slots.gap, 1, 16, 0.5] },
+    wires: { color: color(S.wires.color), width: [S.wires.width, 0.25, 4, 0.25] },
+    packets: {
+      flowing: S.packets.flowing,
+      color: color(S.packets.color),
+      length: [S.packets.length, 2, 40, 0.5],
+      width: [S.packets.width, 0.5, 6, 0.25],
+      speed: [S.packets.speed, 0.1, 4, 0.05],
+      count: [S.packets.count, 0, 10, 1],
+      round: S.packets.round,
+    },
+  };
 }
 
 /** Only what differs from the code defaults, so style.json stays small. */
@@ -125,11 +135,35 @@ export function App() {
   // so stale beats survived edits to the code defaults.
   const timeline = useDialTimeline('Auto-evals', config, { id: key, autoplay: false, persist: { key } });
 
+  // Music: the Player is only ever seeked (DialKit owns the clock), so a plain <audio> follows the timeline instead.
+  const musicCfg = useMemo(
+    () => ({ track: { type: 'select' as const, options: [...TRACKS], default: MUSIC.track }, volume: [MUSIC.volume, 0, 1, 0.05] as [number, number, number, number] }),
+    [],
+  );
+  const musicKey = useMemo(() => `eval-launch-music:v1:${hash(JSON.stringify(musicCfg))}`, [musicCfg]);
+  const music = useDialKit('Music', musicCfg as DialConfig, { id: musicKey, persist: { key: musicKey } }) as unknown as MusicSettings;
   const styleCfg = useMemo(styleDials, []);
   const styleKey = useMemo(() => `eval-launch-style:v2:${hash(JSON.stringify(styleCfg))}`, [styleCfg]);
   const style = useDialKit('Style', styleCfg, { id: styleKey, persist: { key: styleKey } }) as unknown as Style;
   const styleOut = styleDiff(style);
   const styleSig = JSON.stringify(styleOut);
+
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    const a = (audio.current ??= new Audio());
+    a.pause();
+    if (music.track !== 'none') a.src = `/music/${music.track}.mp3`;
+  }, [music.track]);
+  useEffect(() => {
+    if (audio.current) audio.current.volume = music.volume;
+  }, [music.volume]);
+  useEffect(() => {
+    const a = audio.current;
+    if (!a || music.track === 'none') return a?.pause();
+    if (!timeline.playing) return a.pause();
+    if (Math.abs(a.currentTime - timeline.time) > 0.15) a.currentTime = timeline.time;
+    if (a.paused) void a.play().catch(() => {});
+  });
 
   // Retime the film whenever the dock's clips move.
   const [rev, setRev] = useState(0);
@@ -183,11 +217,15 @@ export function App() {
   const [status, setStatus] = useState('');
   const save = async () => {
     setStatus('saving…');
-    const [a, b] = await Promise.all([fetch('/__save/timings', { method: 'POST', body: sig }), fetch('/__save/style', { method: 'POST', body: styleSig })]);
+    const [a, b] = await Promise.all([
+      fetch('/__save/timings', { method: 'POST', body: sig }),
+      fetch('/__save/style', { method: 'POST', body: styleSig }),
+      fetch('/__save/music', { method: 'POST', body: JSON.stringify({ track: music.track, volume: music.volume }) }),
+    ]);
     const nStyle = Object.values(styleOut).reduce((n, g) => n + Object.keys(g).length, 0);
     setStatus(
       a.ok && b.ok
-        ? `saved ${Object.keys(timings.beats ?? {}).length} beats${timings.subtitles ? ' + subtitles' : ''}, ${nStyle} style values → src/timings.json, src/style.json`
+        ? `saved ${Object.keys(timings.beats ?? {}).length} beats${timings.subtitles ? ' + subtitles' : ''}, ${nStyle} style values + music (${music.track}) → src/timings.json, src/style.json, src/music.json`
         : `save failed: ${await (a.ok ? b : a).text()}`,
     );
   };
@@ -199,7 +237,7 @@ export function App() {
           <Player
             ref={player}
             component={EvalLaunch}
-            inputProps={{ subtitles: subs, variant, rev }}
+            inputProps={{ subtitles: subs, variant, rev, music: 'none' }}
             durationInFrames={Math.max(1, Math.round(T.end * FPS))}
             fps={FPS}
             compositionWidth={1920}

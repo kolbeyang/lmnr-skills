@@ -74,8 +74,11 @@ export const Btn = ({
       lineHeight: 1,
       whiteSpace: 'nowrap',
       ...VARIANTS[variant],
-      backgroundImage: hover ? `linear-gradient(rgba(255,255,255,${0.06 * hover}), rgba(255,255,255,${0.06 * hover}))` : undefined,
-      transform: `scale(${1 - 0.05 * pressed})`,
+      // hover lightens the fill, active (pressed) lightens it a bit more; no scaling, like the real button
+      backgroundImage:
+        hover || pressed
+          ? `linear-gradient(rgba(255,255,255,${Math.max(0.06 * hover, 0.12 * pressed)}), rgba(255,255,255,${Math.max(0.06 * hover, 0.12 * pressed)}))`
+          : undefined,
       ...style,
     }}
   >

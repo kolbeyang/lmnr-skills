@@ -104,7 +104,7 @@ function Blank({ t }: { t: number }) {
  * a cursor glides in and clicks it. The only motion besides that is a very slow push-in.
  */
 function CtaCard({ t }: { t: number }) {
-  const S = 3.2; // the button at 3.2× its in-app size
+  const S = 2.2; // the button at 2.2× its in-app size
   const push = 1 + 0.035 * prog(t, T.ctaIn, T.titleIn - T.ctaIn, ease.inOut);
   const target = { x: FIX_W * 0.62, y: 17 };
   const cur = trackVec(t, [

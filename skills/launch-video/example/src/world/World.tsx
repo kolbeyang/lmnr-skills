@@ -21,7 +21,6 @@ const EV_AT = { x: 960 - 1440 / 2, y: PR_AT.y + PR_PAGE.h + 200 }; // the app's 
 const PR_C = { x: 960, y: PR_AT.y + PR_PAGE.h / 2 };
 const EV_C = { x: EV_AT.x + 720, y: EV_AT.y + 450 };
 /** A point on the eval page (app screen coordinates) in world coordinates. */
-const ev = (x: number, y: number) => ({ x: EV_AT.x + x, y: EV_AT.y + y });
 
 const FOCUS_C = { x: (FOCUS_WORLD.x0 + FOCUS_WORLD.x1) / 2, y: (FOCUS_WORLD.y0 + FOCUS_WORLD.y1) / 2 };
 
@@ -51,11 +50,9 @@ const CAMERA = derived(() => [
   { t: T.prCard, v: FRAME },
   { t: T.prCard + 1.5, v: { ...PR_C, s: 1.15 }, ease: ease.camera },
   { t: T.evalPageIn - 1.0, v: { ...PR_C, s: 1.15 } },
-  // The eval runs: slide down once more, then push in on the scores (same framing the UI used)
+  // The eval runs: slide down once more and hold on the whole page until the CTA cut
   { t: T.evalPageIn + 0.2, v: { ...EV_C, s: 1.12 }, ease: ease.camera },
-  { t: T.evalZoom, v: { ...EV_C, s: 1.12 } },
-  { t: T.evalZoom + 1.4, v: { ...ev(600, 270), s: 1.6 }, ease: ease.camera },
-  { t: T.evalsOut, v: { ...ev(600, 270), s: 1.6 } },
+  { t: T.evalsOut, v: { ...EV_C, s: 1.12 } },
 ]);
 
 export const worldCamera = (t: number): Cam => trackCam(t, CAMERA());

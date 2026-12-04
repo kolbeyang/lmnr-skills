@@ -28,7 +28,7 @@ When a line introduces a list (clusters, sessions, versions), its items appear *
 ## Cursor and clicks
 
 - The cursor path is keyframes (`trackVec`) to `L.*` targets: arrive about 0.1 s before the click, hold 0.3–0.4 s after it, then drift off to a neutral spot.
-- Show clicks as `press(t, T.click)` on the button (a pressed bump) plus the cursor's click ring (`CLICKS` list), and frame the click tightly (camera s ≈ 3 on the button).
+- Show clicks like the real app: the button's fill lightens on hover and a bit more while pressed (`pressed={press(t, T.click)}`). **No click ripple and no scale bump** on the button or cursor (rejected as fake). Frame the click tightly (camera s ≈ 3 on the button).
 - Fade the cursor out when it is not needed.
 
 ## Agent panel (chat with steps)

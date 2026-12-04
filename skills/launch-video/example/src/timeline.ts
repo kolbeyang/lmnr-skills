@@ -60,7 +60,6 @@ export const T = {
   evalPageIn: 41.55,
   evalBars: 42.05,
   evalRows: 42.55,
-  evalZoom: 43.75,
   evalsOut: 48.75,
 
   // ── Call to action: the button alone, one click ───────────
@@ -90,7 +89,7 @@ export const SUBTITLES: Subtitle[] = [
   { start: 35.25, end: 36.75, text: 'The eval cases' }, // T.prEvals: eval files fill the tree
   { start: 36.85, end: 38.25, text: 'and the fix' }, // T.prFix: src/ files and the diff
   { start: 38.35, end: 40.95, text: 'ready for your review.' }, // T.prChrome: the PR header slides in
-  { start: 41.55, end: 48.55, text: 'And the eval runs are ready on Laminar.' },
+  { start: 41.55, end: 49.15, text: 'And the eval runs are ready on Laminar.' }, // runs to the CTA cut so the picture doesn't resize
 ];
 
 // ── Tuned timings ───────────────────────────────────────────────────────

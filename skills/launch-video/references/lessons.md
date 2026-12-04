@@ -20,6 +20,8 @@ Each item below was a revision request on the Auto-evals video. Check all of the
 - [ ] ★ **Linger on what matters:** a slower approach (≈2 s) into the report and a longer read; hold ~1 s on the key button before it's clicked.
 - [ ] ★ **Cut steps that don't sell:** the Laminar Agent side panel was removed entirely; the click goes straight into the zoom.
 - [ ] ★ **Payoff copy speaks to the user:** "ready for your review", not "are in a PR".
+- [ ] ★ **Clicks look real:** hover/active is a background-colour change only. The blue click ripple and press scaling were removed.
+- [ ] ★ **No push-in on the final payoff:** hold the whole page until the cut, and keep the last line up until the CTA cut so the picture doesn't resize.
 - [ ] ★ **Music:** three scored beds to choose from in the editor (`music.md`).
 - [ ] ★ **Hold the payoff.** The eval-runs page was held 1 s longer at review.
 

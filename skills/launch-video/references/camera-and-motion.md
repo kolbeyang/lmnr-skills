@@ -43,7 +43,7 @@ No iris or circular reveal, and no extra UI (side panels, loaders) between the c
 
 ## CTA slide, then end cards
 
-The last thing the viewer sees before the end cards is the feature's **one button (or action) alone**: hard cut to `#1a1a1a`, the real button at ~3× its in-app size, centred; the cursor glides in and clicks it once (press + ripple); the only other motion is a very slow ~3.5% push-in. ~2.8 s. (`CtaCard` in the example: "Fix and create evals".) Pick the action that *is* the feature: "Open trace", "Compare versions", "Create dashboard"…
+The last thing the viewer sees before the end cards is the feature's **one button (or action) alone**: hard cut to `#1a1a1a`, the real button at ~2× its in-app size, centred; the cursor glides in and clicks it once (the button's fill lightens on hover and a bit more on press; no ripple, no scaling); the only other motion is a very slow ~3.5% push-in. ~2.8 s. (`CtaCard` in the example: "Fix and create evals".) Pick the action that *is* the feature: "Open trace", "Compare versions", "Create dashboard"…
 
 Then, as in the Signals launch video: two **hard cuts** on a solid `#1a1a1a` frame, no fades.
 

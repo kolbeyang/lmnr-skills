@@ -1,6 +1,6 @@
 # Lessons: the owner's taste
 
-Each item below was a revision request on the Auto-evals video. Check all of them before you call a cut done. The newest round (second section of each list, marked ★) is the clearest signal of what they want.
+Each item below was a revision request on the Auto-evals video. Check all of them before you call a cut done. The newest round (items marked ★) is the clearest signal of what they want.
 
 ## Story and copy
 

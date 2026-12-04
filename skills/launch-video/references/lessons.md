@@ -40,7 +40,7 @@ Each item below was a revision request on the Auto-evals video. Check all of the
 - [ ] **Match-cuts zoom straight into the element's centre.**
 - [ ] ★ **No circle/iris transitions.** Zoom into the spinner's empty centre until the screen is blank, fade the background colour, start the next scene on it; same total time.
 - [ ] ★ **No meaningless camera moves:** no pull-back before a push-in, no zoom-out-then-in, no zoom-out while fading. If you can't say what a move frames, delete it.
-- [ ] ★ **No hard cutoffs** at the text band; use a progressive blur.
+- [ ] ★ **No hard cutoffs** at the text band; use a progressive blur. Its gradients must be eased, or a faint line shows at its top edge.
 - [ ] **Leaving elements slide away and fade**; the focus element morphs into the next scene's container.
 
 ## Process

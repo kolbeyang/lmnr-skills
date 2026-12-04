@@ -200,6 +200,17 @@ function bandAt(t: number) {
  * Progressive blur from `top` to the bottom edge: stacked backdrop blurs, each doubling and starting a step lower,
  * under a gradient that dims toward the bottom.
  */
+// Eased scrim: a plain linear ramp starts with a sudden slope, which reads as a line at its top edge.
+// Sample a smoothstep curve into many stops so the darkening starts (and ends) with zero slope.
+const SCRIM = (() => {
+  const stops = Array.from({ length: 17 }, (_, i) => {
+    const x = i / 16;
+    const a = 0.8 * x * x * (3 - 2 * x);
+    return `rgba(18,18,18,${a.toFixed(3)}) ${(x * 100).toFixed(1)}%`;
+  });
+  return `linear-gradient(to bottom, ${stops.join(', ')})`;
+})();
+
 function ProgressiveBlur({ top, amount }: { top: number; amount: number }) {
   const h = 1080 - top;
   const blurs = [1, 2, 4, 8, 16, 32];
@@ -207,10 +218,10 @@ function ProgressiveBlur({ top, amount }: { top: number; amount: number }) {
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top, height: h, opacity: amount, pointerEvents: 'none' }}>
       {blurs.map((b, i) => {
-        const m = `linear-gradient(to bottom, transparent ${i * step}%, #000 ${(i + 1) * step}%)`;
+        const m = `linear-gradient(to bottom, transparent ${i * step}%, rgba(0,0,0,0.5) ${(i + 0.75) * step}%, #000 ${(i + 1.5) * step}%)`;
         return <div key={b} style={{ position: 'absolute', inset: 0, backdropFilter: `blur(${b}px)`, WebkitBackdropFilter: `blur(${b}px)`, maskImage: m, WebkitMaskImage: m }} />;
       })}
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom, rgba(18,18,18,0), rgba(18,18,18,0.55) 45%, rgba(18,18,18,0.8))` }} />
+      <div style={{ position: 'absolute', inset: 0, background: SCRIM }} />
     </div>
   );
 }

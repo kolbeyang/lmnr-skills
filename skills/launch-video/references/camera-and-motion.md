@@ -13,6 +13,7 @@ Rules:
 - **Hold → move → hold.** A move is two keys: the hold value at the move's start, and the new value at its end with `ease.camera` (slow start, long settle, ~0.9–1.5 s). Between moves, repeat the same value exactly. **No subtle drifts** (s 1.12 → 1.14 over 3 s): reviewers read them as jitter.
 - **Subtitle room:** at the full-app framing (s ≈ 1.12) the bottom ~95 px of the app sits under the subtitle box. Frame full-app shots at s ≤ 1.0, or offset the camera down, so nothing that matters is covered.
 - Each move has a reason: frame the next thing the subtitle names. Fit the content with margin, and keep it above the subtitle box (centre the camera slightly below the content's centre).
+- In the text version every camera is scaled by ~0.8 (`fitCam`), so frame the full app at s ≈ 1.3 rather than 1.12, and check that the bottom of the window isn't under the blur.
 - Zoom into what is being read (s 1.5–1.7 for UI text, 1.9 for a single world tile) and pull back to show relationships. **Clicks get a tight close-up** (s ≈ 3, the button about a quarter of the frame wide).
 - **No meaningless moves.** Remove: pulling back only to push in again, zooming out then in around a change (use one move into the focus), and zooming out while a scene fades.
 - Following a drawing: one key per new element, framing everything drawn so far.

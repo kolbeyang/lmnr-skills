@@ -8,13 +8,13 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).split('=')[1];
 const scale = Number(opt('scale', '0.5'));
-const id = opt('comp', 'EvalLaunch');
+const id = opt('comp', 'EvalLaunchText');
 const [dir, ...times] = args.filter((a) => !a.startsWith('--'));
 fs.mkdirSync(dir, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
 const composition = await selectComposition({ serveUrl, id });
 for (const s of times) {
-  const output = path.join(dir, `t${s.padStart(5, '0')}.png`);
+  const output = path.join(dir, `t${Number(s).toFixed(2).padStart(6, '0')}.png`);
   await renderStill({ serveUrl, composition, frame: Math.round(Number(s) * 30), output, scale });
   console.log(output);
 }

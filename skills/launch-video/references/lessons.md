@@ -11,7 +11,8 @@ Each item below was a revision request on the Auto-evals video. Check all of the
 - [ ] **Enough content to be convincing.** A PR with 2 eval files looked thin; 7 cases plus fixtures read as real.
 - [ ] **Visuals land on their words.** The task list appears on "…and writes evals"; the transition starts on "Each eval task runs in an isolated sandbox".
 - [ ] ★ **Text on screen, for muted viewers,** is the main version (`on-screen-text.md`).
-- [ ] ★ **~55 s.** The 81 s first cut had "awkward pauses"; trimming to 55 s made it. Cut dead time before cutting content.
+- [ ] ★ **~55 s for an explainer** (the 81 s first cut had "awkward pauses"; 55 s made it). Cut dead time before cutting content.
+- [ ] ★ **UI features get a short showcase (20–30 s), not an explainer.** Second cuts of Session View (51 s) and Agent Versions were still "too long" and "too technical": the owner wants what a user would be interested in, and no detail on how versions are detected or sessions grouped.
 - [ ] ★ **Split lines into phrases on their reveals:** "Laminar makes a fix" / "and writes evals."; "The eval cases" / "and the fix" / "are in a PR." ("a PR", not "the PR").
 - [ ] ★ **End on `laminar.sh/<feature>`, then the logo,** as hard cuts (Signals style), not a "<Feature> on Laminar" title.
 - [ ] ★ **Hold the payoff.** The eval-runs page was held 1 s longer at review.

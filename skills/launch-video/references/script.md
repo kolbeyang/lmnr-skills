@@ -2,7 +2,15 @@
 
 ## If you only have a brief
 
-Write the script yourself from the docs and code. Target **~55 s**, 10–14 lines, each ≤ 10 words (shorter is better: the text is on screen, not spoken). Shape:
+Write the script yourself from the docs and code. Each cue ≤ 8 words; the text is read on screen, not spoken.
+
+### Showcase (UI features: 20–30 s, 5–7 cues)
+
+Sell what the user gets, not how it works. Pick the 3–4 moments in the product a user would screenshot and show them in order, each with one short line about the benefit. No diagram, no mechanism, no "how we detect it".
+
+Example (Session View): "Every conversation, as one chat." / "See where the user waited." / "Open any turn's trace" / "right beside the chat." / "New turns arrive live." → end cards.
+
+### Explainer (agent/automation features: ~55 s, 10–15 cues). Shape:
 
 1. **Problem, in the product** (2 lines): what the user sees today in Laminar. Example: "Laminar detects issues in your agent traces." / "See what went wrong and why."
 2. **Action** (1–2 lines): the user triggers the feature in the UI, in as few clicks as the real product needs.

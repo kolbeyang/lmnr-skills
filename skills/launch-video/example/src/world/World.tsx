@@ -1,5 +1,5 @@
 import { INTER } from '../fonts';
-import { ease, prog, trackCam, type Cam } from '../lib/anim';
+import { ease, fitCam, prog, trackCam, type Cam } from '../lib/anim';
 import { derived, T } from '../timeline';
 import { EvalPage } from '../ui/EvalPage';
 import { INTER as UI_FONT } from '../fonts';
@@ -28,10 +28,8 @@ const FOCUS_C = { x: (FOCUS_WORLD.x0 + FOCUS_WORLD.x1) / 2, y: (FOCUS_WORLD.y0 +
 const CAMERA = derived(() => [
   // Opening: the eval tasks the agent wrote, as a list
   { t: T.worldStart, v: { x: LIST_C.x, y: LIST_C.y + 50, s: 1.0 } },
-  { t: T.sandboxIn - 0.1, v: { x: LIST_C.x, y: LIST_C.y + 50, s: 1.0 } },
-  // room for the task opening up
-  { t: T.sandboxIn + OPEN, v: { x: LIST_C.x, y: LIST_C.y + 75, s: 0.82 }, ease: ease.inOut },
-  // one task opens up while the others leave; close in on it
+  { t: T.sandboxIn, v: { x: LIST_C.x, y: LIST_C.y + 50, s: 1.0 } },
+  // one task opens up while the others leave: close in on it in one move
   { t: T.sandboxIn + OPEN + LEAVE, v: { ...FOCUS_C, s: 1.9 }, ease: ease.camera },
   { t: T.sandboxSplit, v: { ...FOCUS_C, s: 1.9 } },
   // …which morphs into the eval sandbox
@@ -58,7 +56,6 @@ const CAMERA = derived(() => [
   { t: T.evalZoom, v: { ...EV_C, s: 1.12 } },
   { t: T.evalZoom + 1.4, v: { ...ev(600, 270), s: 1.6 }, ease: ease.camera },
   { t: T.evalsOut, v: { ...ev(600, 270), s: 1.6 } },
-  { t: T.evalsOut + 0.8, v: { ...EV_C, s: 0.7 }, ease: ease.camera },
 ]);
 
 export const worldCamera = (t: number): Cam => trackCam(t, CAMERA());
@@ -77,8 +74,8 @@ export function DotGrid() {
   );
 }
 
-export function World({ t }: { t: number }) {
-  const cam = worldCamera(t);
+export function World({ t, band = 0 }: { t: number; band?: number }) {
+  const cam = fitCam(worldCamera(t), band);
 
   const morph = prog(t, T.sandboxSplit, MORPH, ease.camera);
   const header = prog(t, T.sandboxSplit + 0.1, 0.5, ease.inOut);

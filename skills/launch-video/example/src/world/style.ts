@@ -9,7 +9,7 @@ export type Box = { fill: string; border: Border; borderColor: string; borderWid
 
 const DEFAULTS = {
   layout: { gap: 4 }, // space between blocks in a column (Figma: 2); wires re-center on their blocks
-  labels: { size: 18, weight: 100, color: '#b5b5b5', top: 392, equals: false },
+  labels: { size: 18, weight: 100, color: '#b5b5b5', top: -42, equals: false }, // top: above the boxes (they start at y -4)
   production: { fill: '#171717', border: 'none' as Border, borderColor: '#3a3a3a', borderWidth: 1, dash: 4, gap: 4 },
   sandbox: { fill: '#171717', border: 'none' as Border, borderColor: '#3a3a3a', borderWidth: 1, dash: 4, gap: 4 },
   slots: { border: 'solid' as Border, color: '#2e2e2e', width: 1, dash: 3, gap: 3 },

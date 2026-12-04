@@ -3,7 +3,7 @@ import { DialRoot, DialTimeline, useDialKit, useDialTimeline, type DialConfig, t
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EvalLaunch } from '../EvalLaunch';
 import { FPS } from '../lib/anim';
-import { applyTimings, DEFAULT_SUBTITLES, DEFAULT_T, SUBTITLES, T, type Beat, type Timings } from '../timeline';
+import { applyTimings, DEFAULT_SUBTITLES, DEFAULT_T, SUBTITLES, T, type Beat, type Timings, type Variant } from '../timeline';
 import { applyStyle, STYLE, STYLE_DEFAULTS, type Style } from '../world/style';
 
 /**
@@ -20,7 +20,7 @@ const CHAPTERS: [string, Beat][] = [
   ['Evals UI', 'uiReturn'],
   ['Title', 'titleIn'],
 ];
-const NOT_TIMES: Beat[] = ['stepGap']; // a spacing, not a moment
+const NOT_TIMES: Beat[] = ['stepGap', 'clusterGap']; // a spacing, not a moment
 
 const BEAT_W = 0.25; // beats are moments; clips just need to be grabbable
 const subKey = (i: number) => `${String(i + 1).padStart(2, '0')} ${DEFAULT_SUBTITLES[i].text.slice(0, 32)}…`;
@@ -168,6 +168,18 @@ export function App() {
   }, [timeline.time]);
 
   const [subs, setSubs] = useState(true);
+  const [variant, setVariant] = useState<Variant>(() => {
+    try {
+      return (sessionStorage.getItem('eval-launch:variant') as Variant) || 'subtitles';
+    } catch {
+      return 'subtitles';
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('eval-launch:variant', variant);
+    } catch {}
+  }, [variant]);
   const [status, setStatus] = useState('');
   const save = async () => {
     setStatus('saving…');
@@ -187,7 +199,7 @@ export function App() {
           <Player
             ref={player}
             component={EvalLaunch}
-            inputProps={{ subtitles: subs, rev }}
+            inputProps={{ subtitles: subs, variant, rev }}
             durationInFrames={Math.max(1, Math.round(T.end * FPS))}
             fps={FPS}
             compositionWidth={1920}
@@ -208,6 +220,13 @@ export function App() {
         </button>
         <span className="status">{status}</span>
       </div>
+      <label className="version">
+        <span>Version</span>
+        <select value={variant} onChange={(e) => setVariant(e.target.value as Variant)}>
+          <option value="subtitles">Subtitles (voiceover)</option>
+          <option value="text">On-screen text (no audio)</option>
+        </select>
+      </label>
       <DialRoot position="top-right" defaultOpen theme="dark" />
       <DialTimeline />
     </>

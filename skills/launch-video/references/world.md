@@ -15,7 +15,7 @@ Copy and adapt from `example/src/world/`:
 
 - **Tiles:** `#262626` body, `#313131` icon cell, `#212121` empty body, white Inter 10 px labels (Figma units, scaled by K).
 - **Eval-task row** (`Opening.tsx`: `EvalTask`): 32-unit header with a circle icon and the name, optional empty body.
-- **Containers with labels** (`Parity.tsx`): "Production" vs "Eval sandbox" columns, slots, and service icons from `public/figma`.
+- **Containers with labels** (`Parity.tsx`): "Production" vs "Eval sandbox" columns with their labels **above** the boxes, slots, and service icons from `public/figma`.
 - **Wires:** thin (1 px) translucent grey paths (`#373737`), rounded corners (`cornerPath`). Draw them with the landing-hero style: reveal along the path with a brighter head dot. Packets (short dashes travelling along wires) are optional and several can travel at once. No coloured (for example orange) wires.
 - **Agent disc** (`parts.tsx`: `Disc`): the spinner that represents the Laminar Agent; it matches the UI spinner for the match-cut.
 - **Status:** circle → check transition in success green `#36d399`; reds `#e25050`.
@@ -41,4 +41,4 @@ When the user gives Figma frames for a scene, build the scene in Figma units in 
 - **Morph:** the element the story follows becomes the next scene's container: lerp its world rect (`lerpRect`) into the target, cross-fade its fill, slide its header out, and only then hand off to the next scene's own drawing.
 - **Clear the stage:** elements that leave slide away from the focus (above up, below down; left left, right right) while fading, rather than popping out.
 - **Cut back to the app:** grow a diagram element (a turn card, a version box) into the app window at the same camera framing, cross-fade to the real UI inside it, and clamp the camera so the window still fills the frame. Or pan down to a page placed below the diagram (as the example does for the PR).
-- **Match-cut from the UI:** the UI camera zooms into a small element (a spinner) with log-space scale until it fills the frame, then the world irises open (`clip-path: circle(r)`) on the same shape at the same screen position. To end on a black screen, zoom into the centre of a dark element.
+- **From the UI:** zoom into a small hollow element until its empty centre is the whole frame, fade to the world background, fade the world in (see `camera-and-motion.md`). No iris.

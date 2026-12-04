@@ -13,7 +13,8 @@ Rules:
 - **Hold → move → hold.** A move is two keys: the hold value at the move's start, and the new value at its end with `ease.camera` (slow start, long settle, ~0.9–1.5 s). Between moves, repeat the same value exactly. **No subtle drifts** (s 1.12 → 1.14 over 3 s): reviewers read them as jitter.
 - **Subtitle room:** at the full-app framing (s ≈ 1.12) the bottom ~95 px of the app sits under the subtitle box. Frame full-app shots at s ≤ 1.0, or offset the camera down, so nothing that matters is covered.
 - Each move has a reason: frame the next thing the subtitle names. Fit the content with margin, and keep it above the subtitle box (centre the camera slightly below the content's centre).
-- Zoom into what is being read (s 1.5–1.7 for UI text, 1.9 for a single world tile) and pull back to show relationships.
+- Zoom into what is being read (s 1.5–1.7 for UI text, 1.9 for a single world tile) and pull back to show relationships. **Clicks get a tight close-up** (s ≈ 3, the button about a quarter of the frame wide).
+- **No meaningless moves.** Remove: pulling back only to push in again, zooming out then in around a change (use one move into the focus), and zooming out while a scene fades.
 - Following a drawing: one key per new element, framing everything drawn so far.
 
 ## Easing (`lib/anim.ts`)
@@ -28,19 +29,20 @@ Rules:
 - **Expand:** animate height inside a column whose other items re-flow (compute positions from the animated size; keep the column centred).
 - **Wire draw:** `strokeDasharray="1 1"` with `pathLength={1}` and `strokeDashoffset={1 - p}`, plus a short bright dash at the head while drawing.
 
-## Zooming into an element (match-cut precision)
+## Product → world: zoom to blank
 
-At 30–45× zoom, a 1–2 px error puts the cut visibly off-centre.
+No iris or circular reveal. Zoom straight into the centre of a small element whose middle is empty (the running step's spinner next to `start_sandbox` in the example) until that empty centre **is** the frame; then the screen is blank and the next scene starts on it.
 
-- Pick a target with a **fixed size** (a spinner, a status dot, a version dot, an icon), and compute its centre from layout constants, not the DOM. Watch for offsets that shift inner coordinates: panel borders (1 px), insets, and a pill wider than its rail.
-- If the feature has no spinner, use the most distinctive small element on screen (a status dot, an avatar, an icon) that the world's first shape can echo.
-- Zoom with log-space scale, centred on the target, until the target's dark interior fills the frame.
-- Check a **full-resolution crop** of the frame just before the cut: the target must be dead centre.
+- Log-space scale from the current framing to ~600× over ~1.1 s with `ease.in`, centred on the element (the centre moves onto it in the first ~0.75 s). A 5 px spinner ring at 600× is ~3000 px off screen.
+- Once the ring has flown off, fade a full-frame layer to the world background colour (~0.2 s), then fade the world in (~0.3 s) and start its first reveal right away. Total ≈ the old iris (about 1.3 s from the start of the zoom).
+- Precision matters at that zoom: give the target a **fixed size**, compute its centre from layout constants (not the DOM), and watch for offsets (panel borders, insets). Check a frame just before the blank: the ring must be dead centre.
+- If the feature has no spinner, pick another small hollow element (a status ring, an icon) on the step that leads into the world.
 
-## Iris
+## End cards
 
-`<AbsoluteFill style={{ clipPath: `circle(${r}px at 960px 540px)` }}>`, with r growing to ~1250 over 0.55 s `ease.in`, started as the UI zoom reaches its maximum. Start r at the target's on-screen radius at that moment (not 0), so the world appears inside the element. Overlap the two chapters by ~0.6 s so there is never an empty frame.
+As in the Signals launch video: two **hard cuts** on a solid `#1a1a1a` frame, no fades.
 
-## Title
+1. `laminar.sh/<feature>` in General Sans 500, 78 px, white, centred (~3.5 s).
+2. The Laminar logo (`public/conclusion-logo.svg`, 252.9 × 43.9 at 720p, ×1.5 at 1080p), centred (~3.5 s), to the end.
 
-Centre stack: the feature name in General Sans 92 px (blur + rise in), then "on" plus the Laminar logo (`public/laminar-logo.svg`, white). Fade everything out over the last 0.6 s.
+Cut to the first card straight from the payoff; hold the payoff ~1 s longer than feels necessary first.

@@ -82,3 +82,15 @@ export function press(t: number, at: number, dur = 0.22) {
   if (x <= 0 || x >= 1) return 0;
   return Math.sin(x * Math.PI);
 }
+
+/**
+ * Fit a camera's view into the screen area above a bottom band `band` px tall (the on-screen text version):
+ * the same framing, scaled by (1080 - band) / 1080, with its centre FIT_CY(band) px from the top: a little below
+ * the middle of the area that is left, so the gap above the picture is as big as the gap above the text.
+ */
+export const FIT_CY = (band: number) => 540 - band / 4;
+export function fitCam(cam: Cam, band: number): Cam {
+  if (band <= 0) return cam;
+  const s = cam.s * ((1080 - band) / 1080);
+  return { x: cam.x, y: cam.y + (540 - FIT_CY(band)) / s, s };
+}

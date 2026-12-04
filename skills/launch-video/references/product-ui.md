@@ -21,10 +21,14 @@ If the UI exists only in `lmnr-private` (enterprise, unreleased) or depends on a
 - Skip set-up steps the viewer can infer (connect-GitHub dialogs, menus for options). Preset the control to the option the story uses: a split button already reading "Fix and create evals", not a dropdown that opens.
 - Every click must move the story forward. Usually 2–4 clicks in the whole product chapter.
 
+## Lists arrive item by item
+
+When a line introduces a list (clusters, sessions, versions), its items appear **one at a time with a hard cut** (opacity 0 → 1, no fade), ~0.12 s apart, starting on the line's first words, and all in before the cursor reaches them.
+
 ## Cursor and clicks
 
 - The cursor path is keyframes (`trackVec`) to `L.*` targets: arrive about 0.1 s before the click, hold 0.3–0.4 s after it, then drift off to a neutral spot.
-- Show clicks as `press(t, T.click)` on the button (a pressed bump) plus the cursor's click ring (`CLICKS` list).
+- Show clicks as `press(t, T.click)` on the button (a pressed bump) plus the cursor's click ring (`CLICKS` list), and frame the click tightly (camera s ≈ 3 on the button).
 - Fade the cursor out when it is not needed.
 
 ## Agent panel (chat with steps)

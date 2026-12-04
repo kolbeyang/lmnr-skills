@@ -87,6 +87,7 @@ function ClusterList({ t, w }: { t: number; w: number }) {
                 padding: '6px 12px',
                 borderRadius: 6,
                 fontSize: 14,
+                opacity: t >= T.clustersIn + i * T.clusterGap ? 1 : 0, // hard cut in, one at a time
                 background: isSel ? `rgba(255,255,255,${0.1 * sel})` : i === hoverRow ? C.e1 : 'transparent',
               }}
             >

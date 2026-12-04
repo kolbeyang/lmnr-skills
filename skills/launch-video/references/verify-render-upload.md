@@ -25,16 +25,17 @@ npx remotion still src/index.ts <CompId> out/f.png --frame=<N> --scale=0.5   # N
 ## Render
 
 ```sh
-npm run render            # out/<name>.mp4, H.264, 1920×1080, 30 fps
+npm run render:text       # main: on-screen text, out/<name>-text.mp4
+npm run render            # voiceover cut with subtitles, out/<name>.mp4
 ```
 
-Render with subtitles on (the default) for review. Pass `--props='{"subtitles":false}'` for a voiceover-ready clean version if asked.
+Check stills of **both** compositions; the text version reframes every shot. Pass `--props='{"subtitles":false}'` for a clean picture if asked.
 
 ## Upload and report
 
 Upload the MP4 with the artifact-storage tool your environment already provides (S3, Supabase storage, …) and get a shareable URL. Reply with:
 
-- the video link (and a clean link, if rendered)
+- both video links (on-screen text first)
 - duration and chapter list with timestamps
 - the subtitle script as it plays
 - anything you had to invent or simplify, and where the code lives (repo or branch)

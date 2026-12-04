@@ -35,7 +35,6 @@ const UI_CAMERA = derived((): Key<Cam>[] => {
   { t: T.evalZoom, v: { x: 720, y: 450, s: 1.12 } },
   { t: T.evalZoom + 1.4, v: { x: 600, y: 270, s: 1.6 }, ease: ease.camera },
   { t: T.evalsOut, v: { x: 600, y: 270, s: 1.6 } },
-  { t: T.evalsOut + 0.8, v: { x: 720, y: 450, s: 0.7 }, ease: ease.camera },
   ];
 });
 
@@ -104,9 +103,8 @@ function Screen({ t, band }: { t: number; band: number }) {
   const onEvals = t >= T.evalPageIn;
   const panel = onEvals ? 1 - prog(t, T.evalPageIn - 0.05, 0.35, ease.inOut) : prog(t, T.panelIn, 0.45, ease.out);
   const cursor = trackVec(t, CURSOR());
-  const fade = 1 - prog(t, T.evalsOut + 0.2, 0.6);
   return (
-    <AbsoluteFill style={{ opacity: fade * prog(t, 0, 0.5) }}>
+    <AbsoluteFill style={{ opacity: prog(t, 0, 0.5) }}>
       <div
         style={{
           position: 'absolute',
